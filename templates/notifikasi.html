@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Pusat Notifikasi</h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">Pantau peringatan stok menipis, stok habis, serta seluruh aktivitas transaksi dan sistem SmartPOS.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('notifikasi_baca_semua') }}">
+      <input type="hidden" name="kategori" value="{{ selected_category }}">
+      <input type="hidden" name="status" value="{{ selected_status }}">
+      <button type="submit" class="btn btn-sajiwa-outline d-inline-flex align-items-center gap-2">
+        <i class="bi bi-check2-all"></i>
+        <span>Tandai Semua Dibaca</span>
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('notifikasi_hapus_dibaca') }}">
+      <input type="hidden" name="kategori" value="{{ selected_category }}">
+      <input type="hidden" name="status" value="{{ selected_status }}">
+      <button type="submit" class="btn btn-outline-danger rounded-pill px-3 d-inline-flex align-items-center gap-2">
+        <i class="bi bi-trash3"></i>
+        <span>Bersihkan yang Dibaca</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Ringkasan Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper">
+        <i class="bi bi-bell-fill"></i>
+      </div>
+      <div class="stat-info">
+        <small>Notifikasi Belum Dibaca</small>
+        <h3>{{ counts.belum_dibaca }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper" style="background: #FEF3C7; color: #D97706;">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <div class="stat-info">
+        <small>Produk Stok Menipis / Habis (≤ 5)</small>
+        <h3>{{ low_stock_products|length }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper" style="background: #E0F2FE; color: #0284C7;">
+        <i class="bi bi-activity"></i>
+      </div>
+      <div class="stat-info">
+        <small>Total Notifikasi Aktif</small>
+        <h3>{{ counts.total }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar Stok Menipis Saat Ini (Jika Ada) -->
+{% if low_stock_products %}
+  <div class="sajiwa-card mb-4">
+    <div class="sajiwa-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Produk Perlu Restock Segera ({{ low_stock_products|length }})</span>
+      <a href="{{ url_for('produk', stok_rendah='on') }}" class="btn btn-sm btn-sajiwa-outline">
+        Kelola Stok Rendah →
+      </a>
+    </div>
+    <div class="p-3">
+      <div class="row g-2">
+        {% for p in low_stock_products %}
+          <div class="col-md-6 col-xl-4">
+            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border bg-light-subtle">
+              <div>
+                <div class="fw-semibold text-dark">{{ p.nama_produk }}</div>
+                <small class="text-muted">{{ p.kode_produk }} · {{ p.nama_kategori }}</small>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                {% if p.stok <= 0 %}
+                  <span class="badge-stock badge-stock-habis position-static">Habis</span>
+                {% else %}
+                  <span class="badge-stock badge-stock-tersisa position-static">Sisa {{ p.stok }}</span>
+                {% endif %}
+                <a href="{{ url_for('produk_edit', product_id=p.id) }}" class="btn btn-sm btn-sajiwa-primary py-1 px-3">
+                  Restock
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Filter Kategori & Status -->
+<div class="sajiwa-card mb-4 p-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% set cat_options = [
+        ('all', 'Semua'),
+        ('stok', 'Stok Menipis & Habis'),
+        ('transaksi', 'Transaksi'),
+        ('produk', 'Produk'),
+        ('kategori', 'Kategori'),
+        ('laporan', 'Laporan'),
+        ('backup', 'Backup'),
+        ('sistem', 'Sistem')
+      ] %}
+      {% for cat_key, cat_label in cat_options %}
+        <a href="{{ url_for('notifikasi', kategori=cat_key, status=selected_status) }}"
+           class="category-pill text-decoration-none {% if selected_category == cat_key %}active{% endif %}">
+          {{ cat_label }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('notifikasi', kategori=selected_category, status='all') }}"
+         class="btn btn-sm rounded-pill px-3 {% if selected_status == 'all' %}btn-sajiwa-primary{% else %}btn-sajiwa-outline{% endif %}">
+        Semua
+      </a>
+      <a href="{{ url_for('notifikasi', kategori=selected_category, status='unread') }}"
+         class="btn btn-sm rounded-pill px-3 {% if selected_status == 'unread' %}btn-sajiwa-primary{% else %}btn-sajiwa-outline{% endif %}">
+        Belum Dibaca
+      </a>
+      <a href="{{ url_for('notifikasi', kategori=selected_category, status='read') }}"
+         class="btn btn-sm rounded-pill px-3 {% if selected_status == 'read' %}btn-sajiwa-primary{% else %}btn-sajiwa-outline{% endif %}">
+        Sudah Dibaca
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar Notifikasi -->
+<div class="sajiwa-card">
+  <div class="sajiwa-card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-bell text-success me-2"></i>Daftar Notifikasi ({{ notifications|length }})</span>
+  </div>
+  <div class="divide-y">
+    {% for n in notifications %}
+      <div class="notif-page-item {% if not n.sudah_dibaca %}unread{% endif %}">
+        <div class="d-flex align-items-start gap-3 flex-grow-1">
+          <div class="notif-item-icon notif-tone-{{ n.tingkat }} flex-shrink-0">
+            <i class="bi {{ n.icon }}"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+              <span class="fw-bold text-dark">{{ n.judul }}</span>
+              <span class="notif-cat-pill notif-tone-{{ n.tingkat }}">{{ n.label }}</span>
+              {% if not n.sudah_dibaca %}
+                <span class="badge rounded-pill bg-success text-white" style="font-size: 0.68rem;">Baru</span>
+              {% endif %}
+            </div>
+            <p class="mb-1 text-secondary" style="font-size: 0.9rem;">{{ n.pesan }}</p>
+            <small class="text-muted">
+              <i class="bi bi-clock me-1"></i>{{ n.waktu_relatif }} ({{ n.created_at }})
+            </small>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <a href="{{ url_for('notifikasi_buka', notif_id=n.id) }}" class="btn btn-sm btn-sajiwa-outline">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Buka
+          </a>
+          {% if not n.sudah_dibaca %}
+            <form method="post" action="{{ url_for('notifikasi_baca', notif_id=n.id) }}" class="d-inline">
+              <input type="hidden" name="kategori" value="{{ selected_category }}">
+              <input type="hidden" name="status" value="{{ selected_status }}">
+              <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3" title="Tandai sudah dibaca">
+                <i class="bi bi-check2"></i>
+              </button>
+            </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('notifikasi_hapus', notif_id=n.id) }}" class="d-inline">
+            <input type="hidden" name="kategori" value="{{ selected_category }}">
+            <input type="hidden" name="status" value="{{ selected_status }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Hapus notifikasi">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2 text-secondary opacity-50"></i>
+        <h5 class="fw-semibold">Tidak ada notifikasi ditemukan</h5>
+        <p class="small mb-0">Semua informasi stok dan aktivitas terbaru akan muncul di sini.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

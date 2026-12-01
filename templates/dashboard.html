@@ -60,6 +60,195 @@
   </div>
 </div>
 
+<!-- Grafik & Ringkasan Pendapatan Berdasarkan Tanggal -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="sajiwa-card" id="revenue-report-card">
+      <div class="sajiwa-card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <span class="d-inline-flex align-items-center gap-2">
+            <i class="bi bi-bar-chart-line-fill text-success"></i>
+            <span>Grafik &amp; Ringkasan Pendapatan</span>
+          </span>
+          <small class="d-block text-muted fw-normal mt-1" style="font-size: 0.8rem;">
+            Periode: <strong class="text-dark" id="rev-range-label">{{ revenue_report.range_label }}</strong>
+          </small>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <!-- Preset Periode -->
+          <div class="revenue-pill-group" role="group" aria-label="Pilih Periode Pendapatan">
+            {% for p_key, p_label in [('7d', '7 Hari'), ('14d', '14 Hari'), ('30d', '30 Hari'), ('all', 'Semua')] %}
+              <a href="{{ url_for('dashboard', periode=p_key) }}"
+                 class="revenue-period-btn {% if revenue_report.periode == p_key %}active{% endif %}"
+                 data-revenue-periode="{{ p_key }}">
+                {{ p_label }}
+              </a>
+            {% endfor %}
+          </div>
+
+          <!-- Toggle Jenis Grafik -->
+          <div class="revenue-pill-group" role="group" aria-label="Tipe Grafik">
+            <button type="button" class="revenue-mode-btn active" data-chart-mode="bar" title="Grafik Batang">
+              <i class="bi bi-bar-chart-fill"></i> Batang
+            </button>
+            <button type="button" class="revenue-mode-btn" data-chart-mode="line" title="Grafik Tren Garis">
+              <i class="bi bi-graph-up"></i> Tren
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4">
+        <!-- Filter Rentang Tanggal Kustom -->
+        <form class="row g-2 align-items-end mb-4" method="get" action="{{ url_for('dashboard') }}" id="revenue-filter-form">
+          <div class="col-sm-4 col-md-3 col-lg-2">
+            <label for="rev-start" class="form-label small fw-semibold text-muted mb-1">Dari Tanggal</label>
+            <input type="date" name="mulai" id="rev-start" value="{{ revenue_report.range_start }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-sm-4 col-md-3 col-lg-2">
+            <label for="rev-end" class="form-label small fw-semibold text-muted mb-1">Sampai Tanggal</label>
+            <input type="date" name="sampai" id="rev-end" value="{{ revenue_report.range_end }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-sm-4 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-sajiwa-primary px-3">
+              <i class="bi bi-funnel me-1"></i>Terapkan
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-sajiwa-outline px-3" id="rev-reset-btn">
+              Reset
+            </a>
+          </div>
+        </form>
+
+        <!-- Ringkasan KPI Periode -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="revenue-kpi-box">
+              <small class="revenue-kpi-label">Total Pendapatan Periode</small>
+              <div class="revenue-kpi-value text-success" id="rev-kpi-total">{{ revenue_report.summary.total_pendapatan|rupiah }}</div>
+              <small class="text-muted d-block mt-1" id="rev-kpi-methods" style="font-size: 0.76rem;">
+                Cash {{ revenue_report.summary.total_cash|rupiah }} · QRIS {{ revenue_report.summary.total_qris|rupiah }}
+              </small>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="revenue-kpi-box">
+              <small class="revenue-kpi-label">Jumlah Transaksi</small>
+              <div class="revenue-kpi-value" id="rev-kpi-count">{{ revenue_report.summary.total_transaksi }} transaksi</div>
+              <small class="text-muted d-block mt-1" id="rev-kpi-days" style="font-size: 0.76rem;">
+                Tersebar di {{ revenue_report.summary.hari_aktif }} hari aktif
+              </small>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="revenue-kpi-box">
+              <small class="revenue-kpi-label">Rata-rata / Hari Aktif</small>
+              <div class="revenue-kpi-value" id="rev-kpi-avg-day">{{ revenue_report.summary.rata_rata_harian|rupiah }}</div>
+              <small class="text-muted d-block mt-1" id="rev-kpi-avg-trx" style="font-size: 0.76rem;">
+                Rata-rata/struk: {{ revenue_report.summary.rata_rata_transaksi|rupiah }}
+              </small>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="revenue-kpi-box">
+              <small class="revenue-kpi-label">Pendapatan Tertinggi</small>
+              {% if revenue_report.summary.hari_tertinggi %}
+                <div class="revenue-kpi-value" id="rev-kpi-peak">{{ revenue_report.summary.hari_tertinggi.total_pendapatan|rupiah }}</div>
+                <small class="text-muted d-block mt-1" id="rev-kpi-peak-date" style="font-size: 0.76rem;">
+                  {{ revenue_report.summary.hari_tertinggi.tanggal_label }} ({{ revenue_report.summary.hari_tertinggi.jumlah_transaksi }} trx)
+                </small>
+              {% else %}
+                <div class="revenue-kpi-value text-muted" id="rev-kpi-peak">Rp0</div>
+                <small class="text-muted d-block mt-1" id="rev-kpi-peak-date" style="font-size: 0.76rem;">
+                  Belum ada transaksi pada periode ini
+                </small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Area Grafik SVG Interaktif -->
+        <div class="revenue-chart-wrap mb-4" id="revenue-chart-wrap">
+          <div class="revenue-chart-tooltip d-none" id="revenue-chart-tooltip"></div>
+          <svg id="revenue-chart-svg" class="revenue-chart-svg" role="img" aria-label="Grafik pendapatan harian berdasarkan tanggal"></svg>
+          <div class="revenue-chart-empty {% if revenue_report.summary.total_transaksi > 0 %}d-none{% endif %}" id="revenue-chart-empty">
+            <i class="bi bi-calendar-x fs-2 d-block mb-2 text-secondary opacity-50"></i>
+            <p class="fw-semibold text-dark mb-1">Belum ada pendapatan tercatat pada rentang tanggal ini</p>
+            <small class="text-muted">Ubah periode tanggal atau lakukan transaksi baru di menu Kasir.</small>
+          </div>
+        </div>
+
+        <!-- Tabel Ringkasan Harian -->
+        <div class="sajiwa-table-container">
+          <div class="table-responsive">
+            <table class="table sajiwa-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th class="text-center">Transaksi</th>
+                  <th class="text-end">Cash</th>
+                  <th class="text-end">QRIS</th>
+                  <th class="text-end">Pajak 10%</th>
+                  <th class="text-end">Total Pendapatan</th>
+                  <th class="text-center">Porsi</th>
+                  <th class="text-end">Detail</th>
+                </tr>
+              </thead>
+              <tbody id="revenue-daily-tbody">
+                {% for row in revenue_report.daily_rows %}
+                  <tr>
+                    <td>
+                      <span class="fw-semibold text-dark">{{ row.tanggal_label }}</span>
+                      {% if row.is_today %}
+                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 0.68rem;">Hari Ini</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-light text-dark border px-3 py-1 rounded-pill fw-semibold">{{ row.jumlah_transaksi }} trx</span>
+                    </td>
+                    <td class="text-end text-muted">{{ row.total_cash|rupiah }}</td>
+                    <td class="text-end text-muted">{{ row.total_qris|rupiah }}</td>
+                    <td class="text-end text-muted">{{ row.total_pajak|rupiah }}</td>
+                    <td class="text-end fw-bold text-success">{{ row.total_pendapatan|rupiah }}</td>
+                    <td class="text-center">
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;">{{ row.persentase }}%</span>
+                    </td>
+                    <td class="text-end">
+                      <a href="{{ url_for('transaksi', mulai=row.tanggal, sampai=row.tanggal) }}" class="btn btn-sm btn-sajiwa-outline py-1 px-3">
+                        <i class="bi bi-receipt me-1"></i>Lihat
+                      </a>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                      Belum ada ringkasan pendapatan pada rentang tanggal yang dipilih.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot id="revenue-daily-tfoot" class="{% if not revenue_report.daily_rows %}d-none{% endif %}">
+                <tr class="bg-light fw-bold">
+                  <td>Total Periode</td>
+                  <td class="text-center" id="rev-foot-count">{{ revenue_report.summary.total_transaksi }} trx</td>
+                  <td class="text-end" id="rev-foot-cash">{{ revenue_report.summary.total_cash|rupiah }}</td>
+                  <td class="text-end" id="rev-foot-qris">{{ revenue_report.summary.total_qris|rupiah }}</td>
+                  <td class="text-end" id="rev-foot-tax">{{ revenue_report.summary.total_pajak|rupiah }}</td>
+                  <td class="text-end text-success" id="rev-foot-total">{{ revenue_report.summary.total_pendapatan|rupiah }}</td>
+                  <td class="text-center">100%</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <script type="application/json" id="revenue-chart-data">{{ revenue_report|tojson }}</script>
+    </div>
+  </div>
+</div>
+
 <!-- Two Columns: Low Stock & Latest Transactions -->
 <div class="row g-4 mb-4">
   <!-- Stok Rendah -->

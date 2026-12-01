@@ -41,6 +41,42 @@
   </form>
 </div>
 
+<!-- Ringkasan Pendapatan Sesuai Filter Tanggal -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="revenue-kpi-box">
+      <small class="revenue-kpi-label">Transaksi Ditemukan</small>
+      <div class="revenue-kpi-value">{{ filtered_summary.total_transaksi }} trx</div>
+      <small class="text-muted d-block mt-1" style="font-size: 0.76rem;">{{ filtered_summary.hari_aktif }} tanggal aktif</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="revenue-kpi-box">
+      <small class="revenue-kpi-label">Total Pajak (10%)</small>
+      <div class="revenue-kpi-value">{{ filtered_summary.total_pajak|rupiah }}</div>
+      <small class="text-muted d-block mt-1" style="font-size: 0.76rem;">Sesuai filter aktif</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="revenue-kpi-box">
+      <small class="revenue-kpi-label">Rata-rata per Struk</small>
+      <div class="revenue-kpi-value">{{ filtered_summary.rata_rata|rupiah }}</div>
+      <small class="text-muted d-block mt-1" style="font-size: 0.76rem;">Nilai rata-rata transaksi</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="revenue-kpi-box d-flex flex-column justify-content-between">
+      <div>
+        <small class="revenue-kpi-label">Total Pendapatan</small>
+        <div class="revenue-kpi-value text-success">{{ filtered_summary.total_pendapatan|rupiah }}</div>
+      </div>
+      <a href="{{ url_for('dashboard', mulai=start, sampai=end) }}" class="small fw-semibold text-success text-decoration-none mt-1 d-inline-flex align-items-center gap-1">
+        <i class="bi bi-bar-chart-line"></i> Grafik di Dashboard →
+      </a>
+    </div>
+  </div>
+</div>
+
 <!-- Table Container -->
 <div class="sajiwa-table-container">
   <div class="table-responsive">
