@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('produk') }}" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 mb-2">
+    <i class="bi bi-arrow-left"></i> Kembali ke Daftar Produk
+  </a>
+  <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">{{ 'Edit' if product else 'Tambah' }} Produk</h2>
+  <p class="text-muted mb-0" style="font-size: 0.9rem;">Lengkapi informasi detail produk dan unggah foto produk di bawah ini.</p>
+</div>
+
+<div class="sajiwa-card col-lg-8 p-4">
+  <form method="post" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small text-dark">Kode Produk</label>
+        <input name="kode_produk" 
+               class="form-control" 
+               required 
+               placeholder="Contoh: PRD-001"
+               value="{{ product.kode_produk if product else '' }}" 
+               {% if product %}readonly style="background-color: #F8FAFC;"{% endif %}>
+        {% if product %}
+          <small class="text-muted d-block mt-1">Kode produk tidak dapat diubah.</small>
+        {% endif %}
+      </div>
+      
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small text-dark">Nama Produk</label>
+        <input name="nama_produk" 
+               class="form-control" 
+               required 
+               placeholder="Contoh: Matcha Latte"
+               value="{{ product.nama_produk if product else '' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small text-dark">Kategori</label>
+        <select name="kategori_id" class="form-select" required>
+          <option value="">Pilih kategori</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if product and product.kategori_id==c.id %}selected{% endif %}>
+              {{ c.nama_kategori }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small text-dark">Harga (Rupiah)</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0 text-muted small">Rp</span>
+          <input name="harga" 
+                 type="number" 
+                 min="0" 
+                 class="form-control border-start-0 ps-1" 
+                 required 
+                 placeholder="0"
+                 value="{{ product.harga if product else '' }}">
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small text-dark">Stok</label>
+        <input name="stok" 
+               type="number" 
+               min="0" 
+               class="form-control" 
+               required 
+               placeholder="0"
+               value="{{ product.stok if product else '' }}">
+      </div>
+
+      <!-- Input Upload Gambar & Preview -->
+      <div class="col-12 mt-3">
+        <label class="form-label fw-semibold small text-dark">Foto Produk</label>
+        {% if product and product.gambar %}
+          <div class="d-flex align-items-center gap-3 mb-2 p-3 rounded-3 border bg-light">
+            <img src="{{ url_for('static', filename='uploads/' + product.gambar) }}" 
+                 alt="{{ product.nama_produk }}" 
+                 style="width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid #E2E8F0;">
+            <div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+                <i class="bi bi-image me-1"></i> Gambar Saat Ini
+              </span>
+              <small class="d-block text-muted">
+                Pilih file baru di bawah ini hanya jika ingin mengganti gambar produk. Jika dikosongkan, gambar lama akan tetap dipertahankan.
+              </small>
+            </div>
+          </div>
+        {% endif %}
+        <input type="file" name="gambar" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+        <small class="text-muted d-block mt-1">
+          Format gambar yang diizinkan: <b>PNG, JPG, JPEG, WEBP</b> (Ukuran maksimal <b>2 MB</b>).
+        </small>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 mt-4 pt-3 border-top">
+      <button class="btn btn-sajiwa-primary px-4">
+        <i class="bi bi-check-lg me-1"></i> Simpan
+      </button>
+      <a class="btn btn-sajiwa-outline px-4" href="{{ url_for('produk') }}">
+        Batal
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

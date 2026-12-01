@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Daftar Produk</h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">Kelola master data produk, foto, harga jual, dan stok barang.</p>
+  </div>
+  <a class="btn btn-sajiwa-primary d-inline-flex align-items-center gap-2" href="{{ url_for('produk_tambah') }}">
+    <i class="bi bi-plus-lg"></i>
+    <span>Tambah Produk</span>
+  </a>
+</div>
+
+<!-- Filter & Search Card -->
+<div class="sajiwa-card mb-4 p-3">
+  <form class="row g-2 align-items-center" method="get" action="{{ url_for('produk') }}">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input name="q" value="{{ q }}" class="form-control border-start-0 ps-1" placeholder="Cari kode atau nama produk...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="kategori" class="form-select">
+        <option value="">Semua Kategori</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected_category==c.id|string %}selected{% endif %}>{{ c.nama_kategori }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="sort" class="form-select">
+        <option value="nama" {% if sort=='nama' %}selected{% endif %}>Urut: Nama</option>
+        <option value="harga_asc" {% if sort=='harga_asc' %}selected{% endif %}>Harga Terendah</option>
+        <option value="harga_desc" {% if sort=='harga_desc' %}selected{% endif %}>Harga Tertinggi</option>
+        <option value="stok" {% if sort=='stok' %}selected{% endif %}>Stok Terendah</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="form-check d-flex align-items-center gap-2 m-0 ps-4">
+        <input class="form-check-input" type="checkbox" name="stok_rendah" id="checkStokRendah" {% if low %}checked{% endif %}>
+        <label class="form-check-label small text-muted fw-semibold" for="checkStokRendah">Stok Rendah (≤5)</label>
+      </div>
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-sajiwa-outline w-100">Cari</button>
+    </div>
+  </form>
+</div>
+
+<!-- Table Container -->
+<div class="sajiwa-table-container">
+  <div class="table-responsive">
+    <table class="table sajiwa-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 70px;">Gambar</th>
+          <th>Kode</th>
+          <th>Nama Produk</th>
+          <th>Kategori</th>
+          <th>Harga</th>
+          <th>Status & Stok</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr>
+            <td>
+              {% if p.gambar %}
+                <img src="{{ url_for('static', filename='uploads/' + p.gambar) }}" 
+                     alt="{{ p.nama_produk }}" 
+                     style="width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid #E2E8F0;">
+              {% else %}
+                <div style="width: 44px; height: 44px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; color: #94A3B8;">
+                  <i class="bi bi-image text-secondary opacity-50" style="font-size: 1.15rem;"></i>
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-light text-secondary border px-2 py-1 font-monospace">{{ p.kode_produk }}</span>
+            </td>
+            <td>
+              <span class="fw-semibold text-dark">{{ p.nama_produk }}</span>
+            </td>
+            <td>
+              <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle rounded-pill px-2 py-1">
+                {{ p.nama_kategori }}
+              </span>
+            </td>
+            <td class="fw-bold text-dark">
+              {{ p.harga|rupiah }}
+            </td>
+            <td>
+              {% if p.stok <= 0 %}
+                <span class="badge-stock badge-stock-habis position-static">Habis</span>
+              {% elif p.stok <= 5 %}
+                <span class="badge-stock badge-stock-tersisa position-static">Tersisa {{ p.stok }}</span>
+              {% else %}
+                <span class="badge-stock badge-stock-tersedia position-static">Tersedia ({{ p.stok }})</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-sajiwa-outline me-1" href="{{ url_for('produk_edit', product_id=p.id) }}">
+                <i class="bi bi-pencil-square"></i> Edit
+              </a>
+              <form class="d-inline" method="post" action="{{ url_for('produk_hapus', product_id=p.id) }}" onsubmit="return confirm('Hapus produk ini?')">
+                <button class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                  <i class="bi bi-trash"></i> Hapus
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-search fs-2 d-block mb-2 text-secondary opacity-50"></i>
+              Data produk tidak ditemukan.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

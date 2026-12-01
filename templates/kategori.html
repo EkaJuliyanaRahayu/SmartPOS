@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Kategori Produk</h2>
+  <p class="text-muted mb-0" style="font-size: 0.9rem;">Kelola kelompok kategori untuk mempermudah klasifikasi menu dan produk.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Form Tambah Kategori -->
+  <div class="col-md-4">
+    <div class="sajiwa-card">
+      <div class="sajiwa-card-header d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle text-success"></i>
+        <span>Tambah Kategori Baru</span>
+      </div>
+      <div class="p-4">
+        <form method="post" action="{{ url_for('kategori_tambah') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark">Nama Kategori</label>
+            <input name="nama_kategori" class="form-control" placeholder="Contoh: Minuman Dingin" required>
+          </div>
+          <button class="btn btn-sajiwa-primary w-100 d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-check-lg"></i>
+            <span>Tambah Kategori</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Kategori -->
+  <div class="col-md-8">
+    <div class="sajiwa-table-container">
+      <table class="table sajiwa-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Nama Kategori</th>
+            <th class="text-center">Jumlah Produk</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td>
+                <form class="d-flex align-items-center gap-2" method="post" action="{{ url_for('kategori_edit', category_id=c.id) }}">
+                  <input name="nama_kategori" class="form-control form-control-sm" value="{{ c.nama_kategori }}" required style="max-width: 250px;">
+                  <button class="btn btn-sm btn-sajiwa-outline" title="Simpan Perubahan">
+                    <i class="bi bi-save"></i>
+                  </button>
+                </form>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-light text-secondary border px-3 py-1 rounded-pill fw-semibold">
+                  {{ c.jumlah_produk }} produk
+                </span>
+              </td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('kategori_hapus', category_id=c.id) }}" onsubmit="return confirm('Hapus kategori ini?')">
+                  <button class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                    <i class="bi bi-trash"></i> Hapus
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">
+                Belum ada kategori yang dibuat.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,838 @@
+/* ==========================================================================
+   SMARTPOS - SAJIWA MODERN POS THEME
+   Inspired by Sajiwa POS: Deep green backdrop, 32px rounded white canvas,
+   horizontal pill navigation (#2F5D34 active), modern product cards, and
+   sticky Order Detail panel.
+   ========================================================================== */
+
+:root {
+  --sajiwa-green: #2F5D34;
+  --sajiwa-green-hover: #244B2A;
+  --sajiwa-green-light: #EBF4EC;
+  --sajiwa-green-subtle: #F2F7F2;
+  --sajiwa-dark-bg: #0d2214;
+  --sajiwa-text-main: #1E293B;
+  --sajiwa-text-muted: #64748B;
+  --sajiwa-border: #E5E7EB;
+  --sajiwa-card-bg: #FFFFFF;
+  --sajiwa-card-radius: 20px;
+  --sajiwa-panel-radius: 32px;
+  --sajiwa-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Global Reset & Base */
+body {
+  font-family: var(--sajiwa-font);
+  background: radial-gradient(circle at 50% 15%, #183e23 0%, #0e2415 65%, #07150c 100%);
+  background-attachment: fixed;
+  color: var(--sajiwa-text-main);
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Outer Application Wrapper */
+.sajiwa-app-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Main Canvas Panel (White Large Rounded Panel) */
+.sajiwa-main-canvas {
+  background: #FFFFFF;
+  border-radius: var(--sajiwa-panel-radius);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  min-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Top Navbar (Horizontal Pill Navigation)
+   -------------------------------------------------------------------------- */
+.sajiwa-navbar {
+  padding: 1.25rem 2rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F1F3F5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Brand Area */
+.sajiwa-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--sajiwa-text-main);
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 4px 12px rgba(47, 93, 52, 0.25);
+}
+
+.brand-text-title {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: #0F172A;
+  line-height: 1.1;
+}
+
+.brand-text-sub {
+  font-size: 0.75rem;
+  color: var(--sajiwa-text-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Horizontal Pill Navigation Menu */
+.sajiwa-nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #F8FAFC;
+  padding: 0.35rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid #EEF2F6;
+  flex-wrap: wrap;
+}
+
+.sajiwa-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.15rem;
+  border-radius: 9999px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #475569;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+}
+
+.sajiwa-nav-link:hover {
+  color: var(--sajiwa-green);
+  background: #EDF2EE;
+}
+
+.sajiwa-nav-link.active {
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(47, 93, 52, 0.25);
+  border-color: var(--sajiwa-green);
+}
+
+/* Navbar Right Controls */
+.sajiwa-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.control-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.control-icon-btn:hover {
+  background: #F8FAFC;
+  color: var(--sajiwa-green);
+  border-color: #CBD5E1;
+}
+
+.user-avatar-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #E8F5E9;
+  color: var(--sajiwa-green);
+  border: 2px solid #C8E6C9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Canvas Body / Content Area */
+.sajiwa-content {
+  padding: 2rem 2.5rem;
+  flex-grow: 1;
+  background: #FCFDFD;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, Badges & Generic Components
+   -------------------------------------------------------------------------- */
+.sajiwa-card {
+  background: #FFFFFF;
+  border-radius: var(--sajiwa-card-radius);
+  border: 1px solid #EEF1F4;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.sajiwa-card-header {
+  padding: 1.25rem 1.5rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F1F4F8;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #0F172A;
+}
+
+/* Buttons */
+.btn-sajiwa-primary {
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  border: 1px solid var(--sajiwa-green);
+  border-radius: 9999px;
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  transition: all 0.2s ease;
+}
+
+.btn-sajiwa-primary:hover,
+.btn-sajiwa-primary:focus {
+  background: var(--sajiwa-green-hover);
+  border-color: var(--sajiwa-green-hover);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(47, 93, 52, 0.3);
+}
+
+.btn-sajiwa-outline {
+  background: #FFFFFF;
+  color: var(--sajiwa-green);
+  border: 1px solid #CBD5E1;
+  border-radius: 9999px;
+  font-weight: 600;
+  padding: 0.5rem 1.15rem;
+  transition: all 0.2s ease;
+}
+
+.btn-sajiwa-outline:hover {
+  background: var(--sajiwa-green-light);
+  color: var(--sajiwa-green);
+  border-color: var(--sajiwa-green);
+}
+
+/* Stat Cards (Dashboard) */
+.sajiwa-stat-card {
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid #EEF2F6;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sajiwa-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon-wrapper {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--sajiwa-green-light);
+  color: var(--sajiwa-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.stat-info small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--sajiwa-text-muted);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.stat-info h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   Kasir (Product Grid & Product Cards)
+   -------------------------------------------------------------------------- */
+.product-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid #EEF2F6;
+  padding: 1.15rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  height: 100%;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  border-color: #CBD5E1;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+/* Image / Icon Placeholder Box */
+.product-media-box {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: #F4F6F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.product-placeholder-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  color: var(--sajiwa-green);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Status Badges on Cards */
+.badge-stock {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  letter-spacing: 0.01em;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.badge-stock-tersedia {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 1px solid #C8E6C9;
+}
+
+.badge-stock-tersisa {
+  background: #FFF3E0;
+  color: #E65100;
+  border: 1px solid #FFE0B2;
+}
+
+.badge-stock-habis {
+  background: #FFEBEE;
+  color: #C62828;
+  border: 1px solid #FFCDD2;
+}
+
+/* Product Info */
+.product-info-title {
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: #0F172A;
+  line-height: 1.35;
+  margin-bottom: 0.35rem;
+  min-height: 2.7rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid #F8FAFC;
+}
+
+.product-price-label {
+  display: block;
+  font-size: 0.72rem;
+  color: #94A3B8;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.product-price-value {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.01em;
+}
+
+/* Tombol Tambah ke Keranjang */
+.product-choice.btn-add-cart {
+  background: #FFFFFF;
+  color: var(--sajiwa-green);
+  border: 1px solid #CBD5E1;
+  border-radius: 9999px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.product-choice.btn-add-cart:hover {
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  border-color: var(--sajiwa-green);
+  box-shadow: 0 4px 10px rgba(47, 93, 52, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   Order Detail Panel (Sticky Cart on Kasir)
+   -------------------------------------------------------------------------- */
+.order-detail-panel {
+  position: sticky;
+  top: 1.5rem;
+  background: #FFFFFF;
+  border-radius: 24px;
+  border: 1px solid #EEF2F6;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  padding: 1.5rem;
+}
+
+.order-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #F1F4F8;
+  margin-bottom: 1rem;
+}
+
+.order-detail-title {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+/* Cart Items Container */
+.cart-items-wrapper {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cart-items-wrapper::-webkit-scrollbar {
+  width: 5px;
+}
+.cart-items-wrapper::-webkit-scrollbar-thumb {
+  background: #E2E8F0;
+  border-radius: 4px;
+}
+
+.cart-line {
+  background: #F8FAFC;
+  border: 1px solid #EEF2F6;
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.55rem;
+  transition: all 0.2s ease;
+}
+
+.cart-line:hover {
+  background: #F1F5F9;
+  border-color: #E2E8F0;
+}
+
+.cart-line span {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #1E293B;
+}
+
+.cart-line small {
+  color: var(--sajiwa-green) !important;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.cart-line button[data-remove] {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #EF4444;
+  border-color: #FCA5A5;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+}
+
+.cart-line button[data-remove]:hover {
+  background: #EF4444;
+  color: #FFFFFF;
+  border-color: #EF4444;
+}
+
+/* Cart Summary & Checkout */
+.cart-summary-box {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #F1F4F8;
+}
+
+.cart-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+}
+
+.cart-total-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+#cart-total {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--sajiwa-green);
+  letter-spacing: -0.02em;
+}
+
+.checkout-btn-big {
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  padding: 0.95rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(47, 93, 52, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.checkout-btn-big:hover,
+.checkout-btn-big:focus {
+  background: var(--sajiwa-green-hover);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(47, 93, 52, 0.4);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Tables (Modern Sajiwa Style)
+   -------------------------------------------------------------------------- */
+.sajiwa-table-container {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #EEF2F6;
+  background: #FFFFFF;
+}
+
+.table.sajiwa-table {
+  margin-bottom: 0;
+}
+
+.table.sajiwa-table thead th {
+  background: #F8FAFC;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #64748B;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #EEF2F6;
+}
+
+.table.sajiwa-table tbody td {
+  padding: 1rem 1.25rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #F8FAFC;
+  font-size: 0.92rem;
+}
+
+.table.sajiwa-table tbody tr:hover {
+  background-color: #FBFDFB;
+}
+
+.table.sajiwa-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--sajiwa-green);
+  box-shadow: 0 0 0 3px rgba(47, 93, 52, 0.15);
+}
+
+/* Struk / Receipt */
+.sajiwa-receipt-card {
+  max-width: 650px;
+  margin: 0 auto;
+  border-radius: 24px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  padding: 2.25rem;
+}
+
+/* Alerts */
+.alert {
+  border-radius: 16px;
+  border: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.alert-success {
+  background: #E8F5E9;
+  color: #1E4620;
+}
+
+.alert-danger {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+/* Metode Pembayaran Selector (Cash / QRIS) */
+.payment-method-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.payment-method-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.payment-method-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.payment-method-label:hover {
+  border-color: #CBD5E1;
+  background: #F8FAFC;
+  color: var(--sajiwa-green);
+}
+
+.payment-method-input:checked + .payment-method-label {
+  border-color: var(--sajiwa-green);
+  background: var(--sajiwa-green-light);
+  color: var(--sajiwa-green);
+  box-shadow: 0 2px 8px rgba(47, 93, 52, 0.14);
+}
+
+.qris-info-box {
+  background: var(--sajiwa-green-subtle);
+  border: 1px dashed #A7D7AE;
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--sajiwa-green);
+}
+
+.badge-payment-cash {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 1px solid #C8E6C9;
+}
+
+.badge-payment-qris {
+  background: #E0F2FE;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
+}
+
+/* Category Filter Bar (Kasir) */
+.kasir-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.category-pill {
+  background: #FFFFFF;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.category-pill:hover {
+  border-color: var(--sajiwa-green);
+  color: var(--sajiwa-green);
+  background: var(--sajiwa-green-subtle);
+}
+
+.category-pill.active {
+  background: var(--sajiwa-green);
+  color: #FFFFFF;
+  border-color: var(--sajiwa-green);
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(47, 93, 52, 0.22);
+}
+
+.product-category-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sajiwa-green);
+  background: var(--sajiwa-green-light);
+  border: 1px solid #C8E6C9;
+  border-radius: 9999px;
+  padding: 0.15rem 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.product-tax-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #B45309;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 9999px;
+  padding: 0.15rem 0.5rem;
+}
+
+.badge-order-dinein {
+  background: #F3E8FF;
+  color: #7E22CE;
+  border: 1px solid #E9D5FF;
+}
+
+.badge-order-takeaway {
+  background: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid #FED7AA;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+  body {
+    padding: 10px;
+  }
+  .sajiwa-main-canvas {
+    border-radius: 24px;
+  }
+  .sajiwa-navbar {
+    padding: 1rem 1.25rem;
+  }
+  .sajiwa-content {
+    padding: 1.25rem;
+  }
+  .order-detail-panel {
+    position: static;
+    margin-top: 1.5rem;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    padding: 0 !important;
+  }
+  .sajiwa-navbar,
+  .btn,
+  button {
+    display: none !important;
+  }
+  .sajiwa-main-canvas {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .sajiwa-content {
+    padding: 0 !important;
+  }
+}

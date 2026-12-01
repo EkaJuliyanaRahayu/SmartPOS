@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Dashboard</h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">Ringkasan aktivitas SmartPOS dan performa penjualan hari ini.</p>
+  </div>
+  <a class="btn btn-sajiwa-primary d-inline-flex align-items-center gap-2" href="{{ url_for('kasir') }}">
+    <i class="bi bi-plus-lg"></i>
+    <span>Transaksi Baru</span>
+  </a>
+</div>
+
+<!-- Stat Cards Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div class="stat-info">
+        <small>Total Jenis Produk</small>
+        <h3>{{ stats.total_produk }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper">
+        <i class="bi bi-stack"></i>
+      </div>
+      <div class="stat-info">
+        <small>Total Stok Barang</small>
+        <h3>{{ stats.total_stok }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper">
+        <i class="bi bi-receipt"></i>
+      </div>
+      <div class="stat-info">
+        <small>Transaksi Hari Ini</small>
+        <h3>{{ today_stats.jumlah }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sajiwa-stat-card">
+      <div class="stat-icon-wrapper">
+        <i class="bi bi-cash-coin"></i>
+      </div>
+      <div class="stat-info">
+        <small>Pendapatan Hari Ini</small>
+        <h3>{{ today_stats.pendapatan|rupiah }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Two Columns: Low Stock & Latest Transactions -->
+<div class="row g-4 mb-4">
+  <!-- Stok Rendah -->
+  <div class="col-lg-5">
+    <div class="sajiwa-card h-100">
+      <div class="sajiwa-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Stok Rendah (≤ 5)</span>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">Perlu Restock</span>
+      </div>
+      <div class="p-0">
+        <div class="table-responsive">
+          <table class="table sajiwa-table mb-0">
+            <tbody>
+              {% for p in low_stock %}
+                <tr>
+                  <td>
+                    <span class="fw-semibold text-dark">{{ p.nama_produk }}</span>
+                    <small class="d-block text-muted">{{ p.nama_kategori }}</small>
+                  </td>
+                  <td class="text-end">
+                    <span class="badge-stock badge-stock-tersisa position-static">
+                      Sisa {{ p.stok }}
+                    </span>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="2" class="text-center text-muted py-4">
+                    <i class="bi bi-check2-circle text-success fs-3 d-block mb-1"></i>
+                    Semua stok produk dalam kondisi aman.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lima Transaksi Terakhir -->
+  <div class="col-lg-7">
+    <div class="sajiwa-card h-100">
+      <div class="sajiwa-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history text-success me-2"></i>Lima Transaksi Terakhir</span>
+        <a href="{{ url_for('transaksi') }}" class="small text-decoration-none text-success fw-semibold">Lihat Semua →</a>
+      </div>
+      <div class="p-0">
+        <div class="table-responsive">
+          <table class="table sajiwa-table mb-0">
+            <tbody>
+              {% for t in latest %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('transaksi_detail', transaction_id=t.id) }}" class="fw-semibold text-success text-decoration-none">
+                      {{ t.kode_transaksi }}
+                    </a>
+                    <small class="d-block text-muted">{{ t.tanggal_transaksi }}</small>
+                  </td>
+                  <td class="text-end fw-bold text-dark">
+                    {{ t.total_harga|rupiah }}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="2" class="text-center text-muted py-4">
+                    Belum ada transaksi tercatat.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FITUR 1: Lima Produk Terlaris -->
+<div class="row g-4">
+  <div class="col-12">
+    <div class="sajiwa-card">
+      <div class="sajiwa-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-trophy-fill text-warning me-2"></i>Lima Produk Terlaris</span>
+        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle rounded-pill">Top 5 Penjualan</span>
+      </div>
+      <div class="p-0">
+        <div class="table-responsive">
+          <table class="table sajiwa-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Peringkat</th>
+                <th>Nama Produk</th>
+                <th class="text-center">Jumlah Terjual</th>
+                <th class="text-end">Total Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in top_products %}
+                <tr>
+                  <td>
+                    <span class="badge rounded-pill {% if loop.index == 1 %}bg-warning text-dark{% elif loop.index == 2 %}bg-secondary text-white{% elif loop.index == 3 %}bg-danger-subtle text-danger-emphasis border{% else %}bg-light text-muted border{% endif %} px-2 py-1 font-monospace">
+                      #{{ loop.index }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold text-dark">{{ p.nama_produk }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-light text-dark border px-3 py-1 rounded-pill fw-semibold">
+                      {{ p.total_terjual }} terjual
+                    </span>
+                  </td>
+                  <td class="text-end fw-bold text-success">
+                    {{ p.total_pendapatan|rupiah }}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4">
+                    Belum ada data penjualan.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

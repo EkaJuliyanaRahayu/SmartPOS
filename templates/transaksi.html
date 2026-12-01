@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Riwayat Transaksi</h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">Daftar seluruh transaksi kasir yang telah diselesaikan.</p>
+  </div>
+  <a class="btn btn-sajiwa-outline d-inline-flex align-items-center gap-2" href="{{ url_for('export_excel', kode=code, mulai=start, sampai=end) }}">
+    <i class="bi bi-file-earmark-excel text-success fs-5"></i>
+    <span>Export Excel</span>
+  </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="sajiwa-card mb-4 p-3">
+  <form class="row g-2 align-items-center" method="get" action="{{ url_for('transaksi') }}">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input name="kode" value="{{ code }}" class="form-control border-start-0 ps-1" placeholder="Cari nomor kode transaksi...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text bg-light text-muted small">Dari</span>
+        <input type="date" name="mulai" value="{{ start }}" class="form-control">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text bg-light text-muted small">Sampai</span>
+        <input type="date" name="sampai" value="{{ end }}" class="form-control">
+      </div>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-sajiwa-primary w-100">
+        <i class="bi bi-funnel me-1"></i> Filter
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Table Container -->
+<div class="sajiwa-table-container">
+  <div class="table-responsive">
+    <table class="table sajiwa-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Kode Transaksi</th>
+          <th>Waktu & Tanggal</th>
+          <th>Tipe & Metode</th>
+          <th>Pajak</th>
+          <th>Total Belanja</th>
+          <th>Jumlah Bayar</th>
+          <th>Kembalian</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+          <tr>
+            <td>
+              <span class="badge bg-light text-secondary border px-2 py-1 font-monospace">{{ t.kode_transaksi }}</span>
+            </td>
+            <td>
+              <span class="text-dark">{{ t.tanggal_transaksi }}</span>
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                {% if t.tipe_pesanan == 'Take Away' %}
+                  <span class="badge rounded-pill px-2 py-1 badge-order-takeaway">
+                    <i class="bi bi-bag-check me-1"></i>Take Away
+                  </span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 badge-order-dinein">
+                    <i class="bi bi-shop me-1"></i>Dine In
+                  </span>
+                {% endif %}
+                {% if t.metode_pembayaran == 'QRIS' %}
+                  <span class="badge rounded-pill px-2 py-1 badge-payment-qris">
+                    <i class="bi bi-qr-code-scan me-1"></i>QRIS
+                  </span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 badge-payment-cash">
+                    <i class="bi bi-cash-stack me-1"></i>Cash
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-muted small">
+              {{ (t.pajak or 0)|rupiah }}
+            </td>
+            <td class="fw-bold text-success">
+              {{ t.total_harga|rupiah }}
+            </td>
+            <td>
+              {{ t.jumlah_bayar|rupiah }}
+            </td>
+            <td>
+              {{ t.kembalian|rupiah }}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-sajiwa-outline" href="{{ url_for('transaksi_detail', transaction_id=t.id) }}">
+                <i class="bi bi-receipt me-1"></i> Detail Struk
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-receipt-cutoff fs-2 d-block mb-2 text-secondary opacity-50"></i>
+              Belum ada riwayat transaksi yang cocok dengan filter.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

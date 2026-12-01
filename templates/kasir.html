@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<form method="post" action="{{ url_for('checkout') }}" id="checkout-form">
+  <!-- Hidden input for JSON/formatted cart items string -->
+  <input type="hidden" name="items" id="cart-data">
+
+  <div class="row g-4">
+    <!-- LEFT PANEL: Product Grid -->
+    <div class="col-lg-7 col-xl-8">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="fw-bold mb-1" style="font-size: 1.6rem; color: #0F172A;">Daftar Produk</h2>
+          <p class="text-muted mb-0" style="font-size: 0.9rem;">Pilih kategori atau klik "Tambah" pada produk untuk memasukkannya ke keranjang.</p>
+        </div>
+        <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill fw-medium" id="kasir-product-count">
+          <i class="bi bi-box-seam me-1 text-success"></i> <span id="visible-product-count">{{ products|length }}</span> Menu Tersedia
+        </span>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="kasir-category-bar" id="kasir-category-bar" data-server-filtered="{{ 'true' if selected_category else 'false' }}">
+        <button type="button"
+                class="category-pill {% if not selected_category %}active{% endif %}"
+                data-category-filter="all">
+          Semua Kategori
+        </button>
+        {% for c in categories %}
+          <button type="button"
+                  class="category-pill {% if selected_category == c.id|string %}active{% endif %}"
+                  data-category-filter="{{ c.id }}">
+            {{ c.nama_kategori }}
+          </button>
+        {% endfor %}
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-xl-3" id="kasir-product-grid">
+        {% for p in products %}
+          <div class="col kasir-product-item" data-category="{{ p.kategori_id }}">
+            <div class="product-card">
+              <!-- Media Box with Status Badge and Image or Placeholder Icon -->
+              <div class="product-media-box">
+                <!-- Status Badge -->
+                {% if p.stok == 0 %}
+                  <span class="badge-stock badge-stock-habis">
+                    <i class="bi bi-x-circle-fill me-1"></i>Habis
+                  </span>
+                {% elif p.stok <= 5 %}
+                  <span class="badge-stock badge-stock-tersisa">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>Tersisa {{ p.stok }}
+                  </span>
+                {% else %}
+                  <span class="badge-stock badge-stock-tersedia">
+                    <i class="bi bi-check-circle-fill me-1"></i>Tersedia
+                  </span>
+                {% endif %}
+
+                <!-- Tampilkan Foto Produk jika ada, atau Placeholder jika kosong -->
+                {% if p.gambar %}
+                  <img src="{{ url_for('static', filename='uploads/' + p.gambar) }}" 
+                       alt="{{ p.nama_produk }}" 
+                       style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                  <div class="product-placeholder-icon">
+                    {% set icon_list = ['bi-cup-hot', 'bi-egg-fried', 'bi-cake2', 'bi-basket', 'bi-box-seam', 'bi-flower2', 'bi-bag-heart', 'bi-cup-straw'] %}
+                    <i class="bi {{ icon_list[loop.index0 % (icon_list|length)] }}"></i>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Product Category & Info -->
+              <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                <span class="product-category-tag mb-0">{{ p.nama_kategori }}</span>
+                {% if p.nama_kategori|lower in ['makanan', 'minuman'] %}
+                  <span class="product-tax-tag">+ Pajak 10%</span>
+                {% endif %}
+              </div>
+              <div class="product-info-title" title="{{ p.nama_produk }}">
+                {{ p.nama_produk }}
+              </div>
+              <small class="text-muted d-block mb-2" style="font-size: 0.78rem;">
+                Stok: <b>{{ p.stok }}</b> unit
+              </small>
+
+              <!-- Bottom Row: Price and Add Button -->
+              <div class="product-bottom-bar">
+                <div>
+                  <span class="product-price-label">Harga</span>
+                  <span class="product-price-value">{{ p.harga|rupiah }}</span>
+                </div>
+                <button type="button" 
+                        class="product-choice btn-add-cart" 
+                        data-id="{{ p.id }}" 
+                        data-name="{{ p.nama_produk }}" 
+                        data-price="{{ p.harga }}" 
+                        data-stock="{{ p.stok }}"
+                        data-taxable="{{ '1' if p.nama_kategori|lower in ['makanan', 'minuman'] else '0' }}">
+                  <i class="bi bi-plus-lg"></i> Tambah
+                </button>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <div class="sajiwa-card p-5 text-center text-muted">
+              <i class="bi bi-inbox fs-1 d-block mb-3 text-secondary opacity-50"></i>
+              <h5 class="fw-semibold">Tidak ada produk tersedia</h5>
+              <p class="small mb-0">Silakan tambahkan stok produk terlebih dahulu di menu Produk.</p>
+            </div>
+          </div>
+        {% endfor %}
+        <div class="col-12 d-none" id="empty-category-state">
+          <div class="sajiwa-card p-5 text-center text-muted">
+            <i class="bi bi-tags fs-1 d-block mb-3 text-secondary opacity-50"></i>
+            <h5 class="fw-semibold">Tidak ada produk di kategori ini</h5>
+            <p class="small mb-0">Silakan pilih kategori lainnya untuk melihat menu yang tersedia.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Order Detail (Sticky) -->
+    <div class="col-lg-5 col-xl-4">
+      <div class="order-detail-panel">
+        <!-- Order Detail Header -->
+        <div class="order-detail-header">
+          <div>
+            <h5 class="order-detail-title">Order Detail</h5>
+            <small class="text-muted">Ringkasan pesanan aktif</small>
+          </div>
+          <span class="badge bg-light text-success border px-2 py-1 rounded-pill" style="font-size: 0.75rem;">
+            <i class="bi bi-cart3 me-1"></i>Kasir
+          </span>
+        </div>
+
+        <!-- Cart Items List Container -->
+        <div class="cart-items-wrapper">
+          <div id="cart-items">
+            <p class="text-muted text-center py-4">Belum ada produk.</p>
+          </div>
+        </div>
+
+        <!-- Cart Summary & Payment -->
+        <div class="cart-summary-box">
+          <div class="d-flex justify-content-between align-items-center mb-1 small">
+            <span class="text-muted">Subtotal</span>
+            <span class="fw-semibold text-dark" id="cart-subtotal">Rp0</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2 small">
+            <span class="text-muted">Pajak 10% <span class="text-secondary">(Makanan & Minuman)</span></span>
+            <span class="fw-semibold text-warning-emphasis" id="cart-tax">Rp0</span>
+          </div>
+          <div class="cart-total-row pt-2 border-top">
+            <span class="cart-total-label">Total Tagihan</span>
+            <span id="cart-total">Rp0</span>
+          </div>
+
+          <!-- Tipe Pesanan (Dine In / Take Away) -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-dark small mb-2">Tipe Pesanan</label>
+            <div class="payment-method-grid">
+              <div>
+                <input class="payment-method-input" type="radio" name="tipe_pesanan" id="order-dinein" value="Dine In" checked>
+                <label class="payment-method-label" for="order-dinein">
+                  <i class="bi bi-shop"></i>
+                  <span>Dine In</span>
+                </label>
+              </div>
+              <div>
+                <input class="payment-method-input" type="radio" name="tipe_pesanan" id="order-takeaway" value="Take Away">
+                <label class="payment-method-label" for="order-takeaway">
+                  <i class="bi bi-bag-check"></i>
+                  <span>Take Away</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metode Pembayaran (Cash / QRIS) -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-dark small mb-2">Metode Pembayaran</label>
+            <div class="payment-method-grid">
+              <div>
+                <input class="payment-method-input" type="radio" name="metode_pembayaran" id="pay-cash" value="Cash" checked>
+                <label class="payment-method-label" for="pay-cash">
+                  <i class="bi bi-cash-stack"></i>
+                  <span>Cash</span>
+                </label>
+              </div>
+              <div>
+                <input class="payment-method-input" type="radio" name="metode_pembayaran" id="pay-qris" value="QRIS">
+                <label class="payment-method-label" for="pay-qris">
+                  <i class="bi bi-qr-code-scan"></i>
+                  <span>QRIS</span>
+                </label>
+              </div>
+            </div>
+            <div id="qris-info" class="qris-info-box mt-2 d-none">
+              <i class="bi bi-qr-code me-1"></i>
+              Pembayaran <b>QRIS</b> otomatis menyesuaikan nominal total tagihan.
+            </div>
+          </div>
+
+          <!-- Input Jumlah Bayar -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-dark small mb-1" for="payment">Jumlah Bayar</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0 text-muted fw-semibold">Rp</span>
+              <input type="number" 
+                     min="0" 
+                     name="jumlah_bayar" 
+                     id="payment" 
+                     class="form-control border-start-0 ps-1" 
+                     placeholder="0" 
+                     required>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn checkout-btn-big w-100">
+            <i class="bi bi-wallet2 me-1"></i> Proses Transaksi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
